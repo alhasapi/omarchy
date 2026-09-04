@@ -35,15 +35,41 @@ Clone it into the user plugin directory instead:
 
 ```bash
 omarchy plugin clone omarchy.workspaces
-# Edit ~/.config/omarchy/plugins/<username>.workspaces/; saved changes reload automatically.
+# Then edit ~/.config/omarchy/plugins/<username>.workspaces/.
 ```
 
 Cloning switches the bar to the cloned copy (e.g. `<username>.workspaces`),
 which is yours to edit and survives updates.
 
-Saving a file anywhere under `~/.config/omarchy/plugins/` reloads plugin code
-automatically. If a change somehow fails to apply, force a reload with
-`omarchy-shell shell rescanPlugins`.
+## Applying a Plugin Code Change
+
+Saving a QML file under `~/.config/omarchy/plugins/` logs a reload:
+
+```
+DEBUG qml: Local plugin changed, reloading: <plugin-id>
+```
+
+That line does not mean the change is on screen. The plugin *definition* is
+reloaded, but an already-constructed panel or widget instance keeps running the
+code it was built from. `omarchy-shell shell rescanPlugins` behaves the same
+way. To load edited QML, restart the shell:
+
+```bash
+omarchy restart shell
+```
+
+It is cheap and non-destructive — the whole shell reloads from disk. Restart
+before drawing conclusions about a plugin's behavior, or you risk debugging a
+bug that is already fixed.
+
+QML errors are silent: nothing raises, no exit code changes, and a plugin that
+fails to load simply does not appear. Check the log after a restart:
+
+```bash
+grep -iE "error|warn" /run/user/$UID/quickshell/by-id/*/log.log | tail -20
+```
+
+`shell.json` does hot-reload on save; plugin code is a separate mechanism.
 
 ## Idle and Lock
 
